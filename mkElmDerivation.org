@@ -1,0 +1,63 @@
+The =mkElmDerivation= overlay provides a single function (=mkElmDerivation=) that will turn your elm project into a nix derivation. It can output either HTML files, or JavaScript. The function takes in an attribute set of the following form:
+#+begin_src nix
+{ # The name of the elm project.
+  pname
+
+  # The version of the elm project.
+, version
+
+  # The base directory of your elm project (most likely ./.).
+, src
+
+  # Optional: The elm projects elm.json file. Will default to
+  # ${src}/elm.json
+, elmJson ? "${src}/elm.json"
+
+  # Optional: The directory containing the .elm files to
+  # compile. Currently, we only support using one directory.
+, srcdir ? with builtins; "${src}/${head ((fromJSON (readFile elmJson))."source-directories")}"
+
+  # Optional: The version of elm used. Read from elm.json file.
+, elmVersion ? with builtins; (fromJSON (readFile elmJson))."elm-version"
+
+  # Optional: The files in srcdir to compile.
+, targets ? [ "Main" ]
+
+  # Optional: Should the outputted files be JavaScript or HTML?
+, outputJavaScript ? false
+}
+#+end_src
+
+It returns optimised HTML or JavaScript files. Here is an example flake that demonstrates its use:
+
+#+name: mkElmDerivation overlay example
+#+begin_src nix
+# flake.nix
+{
+  description = "An elm derivation using the mkElmDerivation overlay.";
+
+  inputs = {
+    nixpkgs.url = github:nixos/nixpkgs/nixos-unstable;
+    mkElmDerivation.url = github:jeslie0/mkElmDerivation;
+  };
+
+  outputs = { self, nixpkgs, mkElmDerivation }:
+    let
+      system = "x86_64-linux";
+      pkgs = import nixpkgs {
+        overlays = [ mkElmDerivation.overlays.mkElmDerivation ];
+        inherit system;
+      };
+    in
+      {
+        packages.${system}.default = pkgs.mkElmDerivation {
+          pname = "elm-app";
+          version = "0.1.0";
+          src = ./.;
+          outputJavaScript = true;
+        };
+      };
+}
+#+end_src
+
+Note that the =mkElmDerivation= function passes all of its arguments into a =nixpkgs.stdenv.mkDerivation= function. This means that you can pass any attribute that you normally can when making a derivation; however, providing a =buildPhase= or =installPhase= will not affect the derivation.

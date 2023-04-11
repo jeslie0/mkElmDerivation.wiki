@@ -1,0 +1,30 @@
+The overlay =mkElmSpaDerivation= provides a function =mkElmSpaDerivation= to provide a nice mechanism to use nix to build [[https://www.elm-spa.dev/][elm-spa]] application. Here is an example flake demonstrating how to use this overlay:
+#+begin_src nix
+# flake.nix
+{
+  description = "An elm-spa application, packaged with the mkElmSpaDerivation overlay.";
+
+  inputs = {
+    nixpkgs.url = github:nixos/nixpkgs/nixpkgs-unstable;
+    mkElmDerivation.url = github:jeslie0/mkElmDerivation;
+  };
+
+  outputs = { self, nixpkgs, mkElmDerivation }:
+    let
+      system = "x86_64-linux";
+      pkgs = import nixpkgs {
+        overlays = [ mkElmDerivation.overlays.mkElmSpaDerivation ];
+        inherit system;
+      };
+    in
+      {
+        packages.${system}.default = pkgs.mkElmSpaDerivation {
+          pname = "elm-spa-app";
+          version = "0.1.0";
+          src = ./.;
+        };
+      };
+}
+#+end_src
+
+Similarly to =mkElmDerivation=, =mkElmSpaDerivation= passes its arguments into a =nixpkgs.stdenv.mkDerivation= function. Both =buildPhase= and =installPhase= can't be updated in this way.

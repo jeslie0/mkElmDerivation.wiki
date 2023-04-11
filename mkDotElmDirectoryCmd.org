@@ -1,0 +1,30 @@
+The overlay =mkDotElmDirectoryCmd= provides an overlay with a function =mkDotElmDirectoryCmd=. This function exposes the command used to make the =.elm= directory. It takes the path to a =elm.json= file and returns the string that builds =.elm=. This can then be used in a derivation to generate the =.elm= directory, as follows:
+
+#+begin_src nix
+# flake.nix
+{
+  description = "An example flake making a .elm directory from an elm project.";
+
+  inputs = {
+    nixpkgs.url = github:nixos/nixpkgs/nixpkgs-unstable;
+    mkElmDerivation.url = github:jeslie0/mkElmDerivation;
+  };
+
+  outputs = { self, nixpkgs, mkElmDerivation }:
+    let
+      system = "x86_64-linux";
+      pkgs = import nixpkgs {
+        overlays = [ mkElmDerivation.overlays.mkDotElmDirectoryCmd ];
+        inherit system;
+      };
+    in
+      {
+        packages.${system}.dotelm = pkgs.stdenv.mkDerivation {
+          name = "dotelm";
+          buildPhase = pkgs.mkDotElmDirectoryCmd ./elm.json;
+          src = ./.;
+          installPhase = "mkdir $out; cp -r .elm $out";
+        };
+      };
+}
+#+end_src
