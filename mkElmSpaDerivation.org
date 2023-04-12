@@ -1,4 +1,25 @@
-The overlay =mkElmSpaDerivation= provides a function =mkElmSpaDerivation= to provide a nice mechanism to use nix to build [[https://www.elm-spa.dev/][elm-spa]] application. Here is an example flake demonstrating how to use this overlay:
+The overlay =mkElmSpaDerivation= provides a function =mkElmSpaDerivation= to provide a nice mechanism to use nix to build [[https://www.elm-spa.dev/][elm-spa]] application.
+
+The attribute set taken as an input has the following form:
+#+begin_src nix
+{
+  # The name of the elm project.
+  pname
+
+  # The version of the elm project.
+, version
+
+  # The base directory of your elm project (most likely ./.).
+, src
+
+  # Optional: The elm project's elm.json file. Will default to
+  # ${src}/elm.json
+, elmJson ? "${src}/elm.json"
+, ...
+}
+#+end_src
+
+Here is an example flake demonstrating how to use this overlay:
 #+begin_src nix
 # flake.nix
 {
