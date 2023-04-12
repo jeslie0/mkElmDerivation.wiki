@@ -1,1 +1,56 @@
-Coming soon...
+The overlay =mkElmWatchDerivation= provides a function =mkElmWatchDerivation=, which runs =elm-watch= and returns the updated source directory.
+
+This is the attribute set that the function takes in.
+#+begin_src nix
+{
+  # The name of the elm project.
+  pname
+
+  # The version of the elm project.
+, version
+
+  # The base directory of your elm project (most likely ./.).
+, src
+
+  # Optional: The elm project's elm.json file. Will default to
+  # ${src}/elm.json
+, elmJson ? "${src}/elm.json"
+
+  # Optional: The arguments passed to elm-watch make. Either
+  # "--optimize", "--debug" or "". Defaults to "--optimize".
+, option ? "--optimize"
+
+  # Optional: The target names to build. Leave this empty to build all
+  # targets. Defaults to [].
+, targets ? [] # List of strings
+, ...
+}
+#+end_src
+
+Here is an example flake using the overlay:
+#+begin_src nix
+{
+  description = "An elm-watch application, packaged with the mkElmWatchDerivation overlay.";
+
+  inputs = {
+    nixpkgs.url = github:nixos/nixpkgs/nixpkgs-unstable;
+    mkElmDerivation.url = github:jeslie0/mkElmDerivation;
+  };
+
+  outputs = { self, nixpkgs, mkElmDerivation }:
+    let
+      system = "x86_64-linux";
+      pkgs = import nixpkgs {
+        overlays = [ mkElmDerivation.overlays.mkElmWatchDerivation ];
+        inherit system;
+      };
+    in
+      {
+        packages.${system}.default = pkgs.mkElmWatchDerivation {
+          pname = "my-elm-watch-app";
+          version = "0.1.0";
+          src = ./.;
+        };
+      };
+}
+#+end_src
