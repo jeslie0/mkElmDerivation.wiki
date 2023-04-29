@@ -1,4 +1,4 @@
-The overlay =mkElmWatchDerivation= provides a function =mkElmWatchDerivation=, which runs =elm-watch= and returns the updated source directory.
+The overlay =mkElmWatchDerivation= provides a function =mkElmWatchDerivation=, which runs =elm-watch= and returns the built targets, in their relative directory. For example, if a target has an output =build/main.js=, then it will be built into =$out/build.js=. It is also important to note that this function can only build targets that output a relative path. If the output path begins with =.=, =/=, or =~=, then this flake will ignore it.
 
 This is the attribute set that the function takes in.
 #+begin_src nix
