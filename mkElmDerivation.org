@@ -1,34 +1,43 @@
 The =mkElmDerivation= overlay provides a single function (=mkElmDerivation=) that will turn your elm project into a nix derivation. It can output either HTML files, or JavaScript. The function takes in an attribute set of the following form:
 #+begin_src nix
-{ # The name of the elm project.
-  pname
-
-  # The version of the elm project.
-, version
+{
+  # This set is passed into a mkDerivation call. It needs a pname and
+  # version, or just a name.
 
   # The base directory of your elm project (most likely ./.).
-, src
+  src ? ./.
 
   # Optional: The elm project's elm.json file. Will default to
   # ${src}/elm.json
 , elmJson ? "${src}/elm.json"
 
-  # Optional: The directory containing the .elm files to
-  # compile. Currently, we only support using one directory.
-, srcdir ? with builtins; "${src}/${head ((fromJSON (readFile elmJson))."source-directories")}"
+  # Optional: List of elm files to build, relative to src. Defaults to
+  # "Main.elm" in the directories listed in the elm.json
+  # source-directories value.
+, targets ? with builtins;
+  map (path: "${src}/" + path + "/Main.elm") ((fromJSON (readFile elmJson))."source-directories")
 
   # Optional: The version of elm used. Read from elm.json file.
 , elmVersion ? with builtins; (fromJSON (readFile elmJson))."elm-version"
 
-  # Optional: The files in srcdir to compile.
-, targets ? [ "Main" ]
-
   # Optional: Should the outputted files be JavaScript or HTML?
 , outputJavaScript ? false
+
+  # Optional: Should the documentation JSON be generated?
+, docs ? false
+
+  # Optional: What level of optimization should be applied to the elm
+  # code?
+  # 0 - Level 0: No optimization,
+  # 1 - Level 1: Elm's own optimization only (elm make --optimize),
+  # 2 - Level 1 and uglifyjs's minification. This is the most
+  # optimized and is only  available for JavaScript code.
+, optimizationLevel ? 2
+, ...
 }
 #+end_src
 
-It returns optimised HTML or JavaScript files. Here is an example flake that demonstrates its use:
+It returns HTML or JavaScript files, depending on your selected option. Here is an example flake that demonstrates its use:
 
 #+name: mkElmDerivation overlay example
 #+begin_src nix
@@ -53,8 +62,10 @@ It returns optimised HTML or JavaScript files. Here is an example flake that dem
         packages.${system}.default = pkgs.mkElmDerivation {
           pname = "elm-app";
           version = "0.1.0";
+          targets = [ ./src/Main.elm ];
           src = ./.;
           outputJavaScript = true;
+          optimizationLevel = 2;
         };
       };
 }
