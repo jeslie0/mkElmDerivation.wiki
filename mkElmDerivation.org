@@ -71,4 +71,4 @@ It returns HTML or JavaScript files, depending on your selected option. Here is 
 }
 #+end_src
 
-Note that the =mkElmDerivation= function passes all of its arguments into a =nixpkgs.stdenv.mkDerivation= function. This means that you can pass any attribute that you normally can when making a derivation; however, providing a =buildPhase= or =installPhase= will not affect the derivation.
+Note that the =mkElmDerivation= function passes all of its arguments into a =nixpkgs.stdenv.mkDerivation= function. This means that you can pass any attribute that you normally can when making a derivation. This allows you to override the default ~buildPhase~ and ~installPhase~ attributes to customise how you build your elm project. You can also override the default ~nativeBuildInputs~ to change which version of elm is used to compile your code.
